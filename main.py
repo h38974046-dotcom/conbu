@@ -198,6 +198,69 @@ TUTORIAL_TEXT_JA = (
     ("敵をぜんぶたおした", "右へ進んでゴールを目指そう。", "ゴールに着いたら3面クリア"),
     ("ステージ4クリア", "敵をたおしてゴールできたね。", "チュートリアルはおしまい"),
 )
+# 5〜8面のステップ式チュートリアル。 (対象, 値, タイトル, 説明)
+# 説明の {n}/{m} は「たおした敵 / 敵の数」に置き換わる
+TUTORIAL_IDLE = len(TUTORIAL_TARGETS) - 1
+_NEW_TUTORIALS = {
+    5: (
+        ("run", None, "実行しよう", "「実行」をタップしてスタートしよう。"),
+        ("control", "right", "大きな穴だ！", "「→」を押して、穴の手前まで進もう。"),
+        ("jump_amount", None, "ジャンプを強くしよう", "ジャンプの数字をタップして5にしよう。"),
+        ("run", None, "ルールを変えたよ", "もう一度「実行」をタップしよう。"),
+        ("control", "right+circle", "大ジャンプ！", "「→」と「○」をいっしょに押して穴を越えよう。"),
+        ("control", "right", "穴をこえたよ", "「→」を押してゴールを目指そう。"),
+    ),
+    6: (
+        ("run", None, "実行しよう", "「実行」をタップしてスタートしよう。"),
+        ("control", "right", "敵がたくさん！", "「→」を押して、敵の近くまで進もう。"),
+        ("palette_mode", None, "ひとつのボタンに2つ", "「ブロック一覧」をタップしよう。"),
+        ("palette_event", "right", "「→」を選ぼう", "同じ「→」に、もう1つ動きを足すよ。"),
+        ("palette_action", "attack", "こうげきを選ぼう", "「→を押すとこうげき」を作ろう。"),
+        ("run", None, "ルールができた", "「実行」をタップしよう。"),
+        ("control", "right", "進みながらこうげき", "「→」を押し続けて敵をたおそう。{n}/{m}体"),
+        ("control", "right", "ぜんぶたおした！", "「→」を押してゴールを目指そう。"),
+    ),
+    7: (
+        ("palette_mode", None, "「もし」ブロック", "穴の前で自動ジャンプさせよう。「ブロック一覧」を押そう。"),
+        ("palette_tab", "cond", "「もし」を選ぼう", "上の「もし」タブをタップしよう。"),
+        ("palette_event", "pit_ahead", "条件を選ぼう", "「穴が前にある」ブロックを選ぼう。"),
+        ("palette_action", "jump", "動きを選ぼう", "「ジャンプする」ブロックを選ぼう。"),
+        ("run", None, "ルールができた", "「実行」をタップしよう。"),
+        ("control", "right", "「→」で進もう", "「→」を押し続けよう。穴の前で自動ジャンプするよ。"),
+        ("control", "right", "自動ジャンプ成功！", "「→」を押し続けてゴールへ進もう。"),
+    ),
+    8: (
+        ("palette_mode", None, "もう1つの「もし」", "敵の前で自動こうげき！「ブロック一覧」を押そう。"),
+        ("palette_tab", "cond", "「もし」を選ぼう", "上の「もし」タブをタップしよう。"),
+        ("palette_event", "enemy_ahead", "条件を選ぼう", "「敵が前にいる」ブロックを選ぼう。"),
+        ("palette_action", "attack", "動きを選ぼう", "「こうげきする」ブロックを選ぼう。"),
+        ("run", None, "ルールができた", "「実行」をタップしよう。"),
+        ("control", "right", "「→」で進もう", "「→」を押し続けよう。敵の前で自動こうげきするよ。"),
+        ("control", "right", "自動こうげき成功！", "「→」を押し続けて全員たおそう。{n}/{m}体"),
+    ),
+}
+STAGE_TUTORIAL_START = {}
+STAGE_TUTORIAL_END = {}
+_targets = list(TUTORIAL_TARGETS)
+_texts = list(TUTORIAL_TEXT_JA)
+for _stage, _steps in _NEW_TUTORIALS.items():
+    STAGE_TUTORIAL_START[_stage] = len(_targets)
+    for _field, _value, _title, _prompt in _steps:
+        _targets.append((_field, _value))
+        _texts.append((_title, _prompt, ""))
+    STAGE_TUTORIAL_END[_stage] = len(_targets) - 1
+TUTORIAL_TARGETS = tuple(_targets)
+TUTORIAL_TEXT_JA = tuple(_texts)
+
+# クリアしたときに出す、その面で学んだことのまとめ
+WON_TEXT_JA = {
+    5: ("大ジャンプ成功！", "数字を大きくすると、高く遠くへ跳べるよ。"),
+    6: ("2つの動きができた！", "1つのボタンに、動きをいくつも入れられるよ。"),
+    7: ("自動ジャンプ成功！", "「もし」を使うと、ボタン無しで動かせるよ。"),
+    8: ("自動こうげき成功！", "「もし」で、敵の前で勝手にこうげきできたね。"),
+    9: ("中級コースクリア！", "ブロックの組み合わせが上手だね。"),
+    10: ("おうちに帰れたよ！", "次はエクストラで自由にステージを作ろう。"),
+}
 STAGE_CLEAR_LABELS_JA = (
     "ステージ1クリア",
     "ステージ2クリア",
@@ -463,7 +526,7 @@ class BlockGame:
         self.rule_created_timer = 0
         self.failure_notice_timer = 0
         self.tutorial_step = {1: 0, 2: 3, 3: 11, 4: 17}.get(
-            stage, len(TUTORIAL_TARGETS) - 1
+            stage, STAGE_TUTORIAL_START.get(stage, TUTORIAL_IDLE)
         )
         self.editor_mode = "script"
         self.palette_category = "event"
@@ -480,7 +543,8 @@ class BlockGame:
         self.begin_stage(stage)
 
     def advance_tutorial(self):
-        self.tutorial_step = min(self.tutorial_step + 1, len(TUTORIAL_TARGETS) - 1)
+        limit = STAGE_TUTORIAL_END.get(self.stage, TUTORIAL_IDLE)
+        self.tutorial_step = min(self.tutorial_step + 1, limit)
 
     def start(self):
         if not self.rules:
@@ -495,6 +559,8 @@ class BlockGame:
         if self.stage_complete and next_stage <= EXTRA_STAGE:
             self.begin_stage(next_stage)
             self.running = True
+            if self.tutorial_target == ("run", None):
+                self.advance_tutorial()  # すでに実行中なので「実行」ステップは飛ばす
 
     def place_stage3_element(self):
         if self.stage != EXTRA_STAGE:
@@ -589,6 +655,33 @@ class BlockGame:
             enemy.reset()
         self.failure_message = message
         self.failure_notice_timer = 120
+
+    def update_stage_tutorial(self):
+        start = STAGE_TUTORIAL_START.get(self.stage)
+        if start is None:
+            return
+        rel = self.tutorial_step - start
+        p = self.player
+        if self.stage == 5:
+            if rel == 1 and self.pits and p.x >= self.pits[0].left - 22:  # 穴のふちぎりぎりで止まる
+                self.advance_tutorial()
+                self.running = False
+            elif rel == 4 and self.progress.gap_crossed:
+                self.advance_tutorial()
+        elif self.stage == 6:
+            if rel == 1 and any(
+                e.alive and 0 < e.x - p.x < 130 for e in self.enemies
+            ):
+                self.advance_tutorial()
+                self.running = False
+            elif rel == 6 and self.all_enemies_defeated:
+                self.advance_tutorial()
+        elif self.stage == 7:
+            if rel == 5 and self.progress.auto_jump_used:
+                self.advance_tutorial()
+        elif self.stage == 8:
+            if rel == 5 and self.progress.auto_attack_used:
+                self.advance_tutorial()
 
     def update(self, pressed_buttons):
         self.rule_created_timer = max(0, self.rule_created_timer - 1)
@@ -726,6 +819,7 @@ class BlockGame:
         elif self.stage == 4 and self.tutorial_step == 24:
             if not self.enemies[-1].alive:
                 self.advance_tutorial()
+        self.update_stage_tutorial()
         if self.player.y > GAME_HEIGHT + 22:
             self.respawn("穴に落ちた！ ジャンプを工夫してみよう")
             return
@@ -760,6 +854,8 @@ class BlockGame:
                 self.tutorial_step = 10
             elif self.stage == 4:
                 self.tutorial_step = 26
+            elif self.stage in (5, 6, 7, 8, 9, 10):
+                self.tutorial_step = 10  # 「次の面へ」ボタンを光らせる
 
 
 def tap_rule_field(game, field, index):
@@ -794,6 +890,12 @@ def cycle_rule_amount(game, index):
     rule = game.rules[index]
     if rule["action"] in ADJUSTABLE_ACTIONS:
         rule["amount"] = rule.get("amount", 1) % MAX_ACTION_AMOUNT + 1
+        if (
+            game.tutorial_target == ("jump_amount", None)
+            and rule["action"] == "jump"
+            and rule["amount"] >= 5
+        ):
+            game.advance_tutorial()
 
 
 def toggle_run(game):
@@ -864,6 +966,8 @@ def handle_editor_tap(
         for category, rect in category_rects.items():
             if rect.collidepoint(point):
                 game.palette_category = category
+                if game.tutorial_target == ("palette_tab", category):
+                    game.advance_tutorial()
                 return True
         if game.palette_category == "stage" and game.stage == EXTRA_STAGE:
             stage_layout = get_stage_builder_layout(workspace)
@@ -977,17 +1081,47 @@ def draw_highlight(surface, rect):
     pygame.draw.rect(surface, (255, 239, 93), halo, 4)
 
 
-def should_show_stage5_jump_hint(game):
-    if game.stage != 5 or not game.pits:
-        return False
-    pit = game.pits[0]
-    return pit.left - game.player.width - 4 <= game.player.x <= pit.right
+def get_course_coach(game):
+    """9・10面用: 進行状況に合わせて、次の場面のヒントを出す。"""
+    p = game.player
+    n, m = game.defeated_enemy_count, len(game.enemies)
+    if not game.running:
+        if game.stage == 10:
+            return "最後のコース！", "ギミックを組み合わせて、おうちに帰ろう。「実行」をタップ。"
+        return "ルールを準備しよう", "穴・壁・敵があるよ。ルールを確認して「実行」をタップ。"
+    hazards = []
+    for pit in game.pits:
+        if pit.left > p.x - 40:
+            hazards.append((pit.left, "bigpit" if pit.width >= 100 else "pit"))
+    for wall in game.obstacles:
+        if wall.left > p.x - 40:
+            hazards.append((wall.left, "wall"))
+    for enemy in game.enemies:
+        if enemy.alive and enemy.x > p.x - 20:
+            hazards.append((enemy.x, "enemy"))
+    if not hazards:
+        if not game.all_enemies_defeated:
+            return "敵が残っているよ", f"戻ってこうげき！ あと{m - n}体"
+        return "ゴールが近い！", "「→」を押してゴールまで進もう。"
+    x, kind = min(hazards)
+    if x - p.x > 300:
+        return "コースを進もう", f"「→」を押して進もう。敵 {n}/{m}体"
+    return {
+        "pit": ("穴が近いよ！", "「もし穴が前にあるなら」か「○」でジャンプ！"),
+        "bigpit": ("大きな穴だ！", "ジャンプの数字を大きくして越えよう。"),
+        "wall": ("壁だ！", "ジャンプして、壁を乗りこえよう。"),
+        "enemy": ("敵だ！", "「×」か「もし敵が前にいるなら」でこうげき！"),
+    }[kind]
 
 
 def draw_tutorial(surface, game, fonts):
     title_font, _, small_font = fonts
-    if game.won and game.stage <= 3:
-        title, prompt = "ステージクリア！", f"ステージ{game.stage}をクリアしたよ。次へ進もう"
+    n, m = game.defeated_enemy_count, len(game.enemies)
+    if game.won and game.stage not in (4, EXTRA_STAGE):
+        title, prompt = WON_TEXT_JA.get(
+            game.stage,
+            ("ステージクリア！", f"ステージ{game.stage}をクリアしたよ。次へ進もう"),
+        )
     elif game.stage == 2 and game.tutorial_step == 3:
         title = "穴の手前まで進もう"
         prompt = "穴の手前まで進もう"
@@ -1003,32 +1137,15 @@ def draw_tutorial(surface, game, fonts):
     elif game.stage == EXTRA_STAGE:
         title = "自由に作ってみよう"
         prompt = "自由にステージを作ってクリアしてみよう"
-    elif game.stage == 5:
-        title = "大ジャンプをしよう"
-        if should_show_stage5_jump_hint(game):
-            prompt = "ジャンプの数字を大きくして大ジャンプしよう"
-        else:
-            prompt = "大きな穴をジャンプで越えよう"
-    elif game.stage == 6:
-        title = "ひとつのボタンに2つの動き"
-        if game.progress.combined_action_used:
-            prompt = f"その設定で敵をたおそう {game.defeated_enemy_count}/{len(game.enemies)}体"
-        else:
-            prompt = "同じボタンに「攻撃」と「右に動く」を設定しよう"
-    elif game.stage == 7:
-        title = "もしブロックでジャンプ"
-        prompt = "「もし穴が前にあるならジャンプ」を作って、→で進もう"
-    elif game.stage == 8:
-        title = "もしブロックでこうげき"
-        prompt = f"「もし敵が前にいるならこうげき」を作ろう {game.defeated_enemy_count}/{len(game.enemies)}体"
-    elif game.stage == 9:
-        title = "中級コースに挑戦"
-        prompt = f"穴と壁を越えて敵をたおそう {game.defeated_enemy_count}/{len(game.enemies)}体"
-    elif game.stage == 10:
-        title = "最後のコースに挑戦"
-        prompt = f"ギミックを組み合わせて敵をたおそう {game.defeated_enemy_count}/{len(game.enemies)}体"
+    elif game.stage in (9, 10):
+        title, prompt = get_course_coach(game)
     else:
         title, prompt, _ = TUTORIAL_TEXT_JA[game.tutorial_step]
+        prompt = prompt.format(n=n, m=m)
+        if game.tutorial_target == ("jump_amount", None) and not any(
+            rule["action"] == "jump" for rule in game.rules
+        ):
+            prompt = "「ブロック一覧」で「○→ジャンプ」を作ろう。"
 
     bubble = pygame.Rect(12, 49, SCREEN_WIDTH - 24, 82)
     pygame.draw.rect(surface, (48, 101, 111), bubble.move(0, 3))
@@ -1303,7 +1420,7 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
     pygame.draw.circle(surface, (20, 23, 31), eye_center, 4)
 
     pygame.draw.rect(surface, (29, 42, 59), (0, 0, SCREEN_WIDTH, 40))
-    title = "コンブ君の冒険"
+    title = "コン部の冒険"
     hint = "エクストラ" if game.stage == EXTRA_STAGE else f"ステージ {game.stage}"
     draw_text(surface, title_font, title, (255, 255, 255), (18, 8))
     draw_text(surface, small_font, hint, (212, 225, 238), (SCREEN_WIDTH - 18, 12), "topright")
@@ -1585,6 +1702,8 @@ def draw_editor(
             active = game.palette_category == category
             color = (69, 133, 190) if active else (69, 82, 103)
             draw_button(surface, rect, category_labels[category], small_font, color)
+            if game.tutorial_target == ("palette_tab", category):
+                draw_highlight(surface, rect)
 
         if game.palette_category == "stage" and game.stage == EXTRA_STAGE:
             stage_layout = get_stage_builder_layout(workspace)
@@ -1848,7 +1967,7 @@ def draw_editor(
                 draw_button(surface, row["delete"], "×", small_font, (192, 83, 72))
                 target_type, target_index = game.tutorial_target
                 if (
-                    should_show_stage5_jump_hint(game)
+                    game.tutorial_target == ("jump_amount", None)
                     and action == "jump"
                 ):
                     draw_highlight(surface, row["amount"])
@@ -1927,7 +2046,7 @@ def draw_menu_background(surface):
 def draw_title_screen(surface, fonts, start_rect):
     title_font, _, _ = fonts
     draw_menu_background(surface)
-    title = "コンブ君の冒険"
+    title = "コン部の冒険"
     draw_text(
         surface,
         title_font,
@@ -1973,7 +2092,7 @@ def draw_stage_select(surface, game, fonts, back_rect):
 
 async def main():
     pygame.init()
-    pygame.display.set_caption("コンブ君の冒険")
+    pygame.display.set_caption("コン部の冒険")
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
 
