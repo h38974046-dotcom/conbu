@@ -60,15 +60,6 @@ STAGE_ENEMIES = {stage: data[4] for stage, data in STAGE_DATA.items()}
 
 PEN_HEIGHTS = {1: 72}
 EXTRA_STAGE = 11
-GOAL_REQUIREMENTS = {
-    1: (), 2: ("gap_crossed",), 3: ("stage3_moved_left", "stage3_pen_collected"),
-    4: ("enemies",), 5: ("gap_crossed", "large_jump_used"),
-    6: ("enemies", "combined_action_used"),
-    7: ("gap_crossed", "auto_jump_used"),
-    8: ("enemies", "auto_attack_used"),
-    9: ("enemies", "gap_crossed"),
-    10: ("all_enemies", "gap_crossed"), EXTRA_STAGE: ("all_enemies",),
-}
 PEN_POSITIONS = dict(enumerate((370, 540, 180, 800, 1220, 1180, 1250, 1250, 1680, 1390), 1))
 
 INPUTS = ("left", "right", "circle", "cross", "triangle", "square")
@@ -101,27 +92,11 @@ ACTION_LABELS_JA = {
     "attack": "こうげき",
 }
 PALETTE_CATEGORIES = ("event", "cond", "action")
-STAGE3_LOCATIONS = {
-    "left_1": 350,
-    "left_2": 620,
-    "center_1": 890,
-    "center_2": 1160,
-    "right_1": 1430,
-    "right_2": 1700,
-}
 STAGE3_ELEMENT_TYPES = ("pit", "enemy", "obstacle")
 STAGE3_ELEMENT_LABELS_JA = {
     "pit": "穴",
     "enemy": "敵",
     "obstacle": "障害物",
-}
-STAGE3_LOCATION_LABELS_JA = {
-    "left_1": "左1",
-    "left_2": "左2",
-    "center_1": "中央1",
-    "center_2": "中央2",
-    "right_1": "右1",
-    "right_2": "右2",
 }
 EVENT_PALETTE = tuple(
     (button, EVENT_LABELS_JA[button]) for button in CONTROL_ORDER
@@ -140,117 +115,93 @@ ACTION_VERBS_JA = {
     "attack": "する",
 }
 
-TUTORIAL_TARGETS = (
-    ("rule_trigger", 0),
-    ("rule_action", 0),
-    ("run", None),
-    ("control", "right"),
-    ("palette_mode", None),
-    ("palette_event", "circle"),
-    ("palette_action", "jump"),
-    ("run", None),
-    ("control", "right+circle"),
-    ("control", "right"),
-    ("stage2", None),
-    ("palette_mode", None),
-    ("palette_event", "left"),
-    ("palette_action", "left"),
-    ("run", None),
-    ("control", "left"),
-    (None, None),
-    ("control", "right"),
-    ("palette_mode", None),
-    ("palette_event", "cross"),
-    ("palette_action", "attack"),
-    ("run", None),
-    ("control", "cross"),
-    ("control", "right"),
-    ("control", "cross"),
-    ("control", "right"),
-    (None, None),
-)
-TUTORIAL_TEXT_JA = (
-    ("まずは右に進もう", "1つめの左の欄をタップして「→」にしよう。", "右を押したら「右に動く」よ"),
-    ("動きを選ぼう", "下の欄もタップして「→を押すと右に動く」にしよう。", "上の「実行」を押してみよう"),
-    ("ルールができた", "上の「実行」をタップしよう。", "右のボタンで進もう"),
-    ("まずは右に進もう", "画面の「→」を押し続けてゴールを目指そう。", "右へ進もう"),
-    ("穴の前まで来たね", "上の「ブロック一覧」をタップしよう。", "イベントからジャンプを選ぼう"),
-    ("ジャンプのボタンを選ぼう", "イベントの「○」ブロックを選ぼう。", "次は動きを選ぼう"),
-    ("ジャンプの動きを選ぼう", "動きの「ジャンプする」ブロックを選ぼう。", "上の「実行」を押してね"),
-    ("ジャンプのルールができた", "上の「実行」をタップしよう。", "「→」と「○」をいっしょに押そう"),
-    ("穴をこえてみよう", "「→」と「○」をいっしょに押してね。", "向こう岸に着くまで押し続けよう"),
-    ("穴をこえたよ", "右へ進んでゴールを目指そう。", "ゴールに着いたら1面クリア"),
-    ("ステージクリア", "ゴールに着いたね。", "次のステージへ進もう"),
-    ("左へ進むルールを作ろう", "上の「ブロック一覧」をタップしよう。", "イベントから「←」を選ぼう"),
-    ("左のイベントを選ぼう", "イベントの「←」ブロックを選ぼう。", "次は動きを選ぼう"),
-    ("左へ動く設定を作ろう", "動きの「左に動く」ブロックを選ぼう。", "左移動のルールができるよ"),
-    ("ルールを実行しよう", "上の「実行」をタップしよう。", "左のボタンで動けるよ"),
-    ("左へ進もう", "「←」を押して左のペンを取ろう。", "穴は○でジャンプして越えよう"),
-    ("ペンを取ったら右へ", "ペンを取って右のゴールへ行こう。", "穴は○でジャンプして越えよう"),
-    ("ステージ4へようこそ", "右へ進んで敵の近くまで行こう。", "敵の近くでこうげき"),
-    ("こうげきルールを作ろう", "上の「ブロック一覧」をタップしよう。", "イベントからこうげきを選ぼう"),
-    ("こうげきボタンを選ぼう", "イベントの「×」ブロックを選ぼう。", "次は動きを選ぼう"),
-    ("こうげきの動きを選ぼう", "動きの「こうげきする」ブロックを選ぼう。", "上の「実行」を押してね"),
-    ("こうげきルールができた", "上の「実行」をタップしよう。", "敵の近くで「×」を押そう"),
-    ("敵をたおそう", "敵の近くで「×」を押してね。", "1体たおしたら次の敵へ"),
-    ("1体たおしたね", "右へ進んで次の敵を探そう。", "敵の近くで「×」"),
-    ("次の敵が見つかった", "敵の近くで「×」を押そう。", "ぜんぶたおしてゴールへ"),
-    ("敵をぜんぶたおした", "右へ進んでゴールを目指そう。", "ゴールに着いたら3面クリア"),
-    ("ステージ4クリア", "敵をたおしてゴールできたね。", "チュートリアルはおしまい"),
-)
-# 5〜8面のステップ式チュートリアル。 (対象, 値, タイトル, 説明)
-# 説明の {n}/{m} は「たおした敵 / 敵の数」に置き換わる
-TUTORIAL_IDLE = len(TUTORIAL_TARGETS) - 1
-_NEW_TUTORIALS = {
+STAGE_TUTORIALS = {
+    1: (
+        ("rule_trigger", 0, "まずは右に進もう", "1つめの左の欄をタップして「→」にしよう。"),
+        ("rule_action", 0, "動きを選ぼう", "下の欄もタップして「→を押すと右に動く」にしよう。"),
+        ("run", None, "ルールができた", "上の「実行」をタップしよう。"),
+    ),
+    2: (
+        ("control", "right", "まずは右に進もう", "画面の「→」を押し続けてゴールを目指そう。"),
+        ("palette_mode", None, "穴の前まで来たね", "上の「ブロック一覧」をタップしよう。"),
+        ("palette_event", "circle", "ジャンプのボタンを選ぼう", "イベントの「○」ブロックを選ぼう。"),
+        ("palette_action", "jump", "ジャンプの動きを選ぼう", "動きの「ジャンプする」ブロックを選ぼう。"),
+        ("run", None, "ジャンプのルールができた", "上の「実行」をタップしよう。"),
+        ("control", "right+circle", "穴をこえてみよう", "「→」と「○」をいっしょに押してね。"),
+        ("control", "right", "穴をこえたよ", "右へ進んでゴールを目指そう。"),
+        ("stage2", None, "ステージクリア", "ゴールに着いたね。"),
+    ),
+    3: (
+        ("palette_mode", None, "左へ進むルールをつくってみよう。", ""),
+        ("run", None, "ルールを実行しよう", "上の「実行」をタップしよう。"),
+        ("control", "left", "左のペンを取ろう。", ""),
+        (None, None, "ペンを取ったら右へ", "ペンを取って右のゴールへ行こう。"),
+    ),
+    4: (
+        ("control", "right", "右へ進んで敵の近くまで行こう。", ""),
+        ("palette_mode", None, "こうげきルールを作ってみよう", ""),
+        ("run", None, "こうげきルールができたら上の「実行」をタップしよう。", ""),
+        ("control", "cross", "敵をたおそう", ""),
+        ("control", "right", "1体たおしたね", "右へ進んで次の敵を探そう。"),
+        ("control", "right", "敵をぜんぶたおした", "右へ進んでゴールを目指そう。"),
+    ),
     5: (
-        ("run", None, "実行しよう", "「実行」をタップしてスタートしよう。"),
-        ("control", "right", "大きな穴だ！", "「→」を押して、穴の手前まで進もう。"),
-        ("jump_amount", None, "ジャンプを強くしよう", "ジャンプの数字をタップして5にしよう。"),
-        ("run", None, "ルールを変えたよ", "もう一度「実行」をタップしよう。"),
-        ("control", "right+circle", "大ジャンプ！", "「→」と「○」をいっしょに押して穴を越えよう。"),
-        ("control", "right", "穴をこえたよ", "「→」を押してゴールを目指そう。"),
+        ("run", None, "ステージ5に挑戦！", ""),
+        ("control", "right", "大きな穴だ！", "穴の手前まで進んでみよう。"),
+        ("jump_amount", None, "どうしたら越えられるかな？", ""),
+        ("run", None, "考えたルールを試そう", "もう一度実行して、穴を越えられるか試してみよう。"),
+        ("control", "right+circle", "大ジャンプ！", "穴を飛び越えよう。"),
+        ("control", "right", "穴をこえたよ！", "向こう岸に着いたら、ゴールを目指そう。"),
     ),
     6: (
-        ("run", None, "実行しよう", "「実行」をタップしてスタートしよう。"),
-        ("control", "right", "敵がたくさん！", "「→」を押して、敵の近くまで進もう。"),
-        ("palette_mode", None, "ひとつのボタンに2つ", "「ブロック一覧」をタップしよう。"),
-        ("palette_event", "right", "「→」を選ぼう", "同じ「→」に、もう1つ動きを足すよ。"),
-        ("palette_action", "attack", "こうげきを選ぼう", "「→を押すとこうげき」を作ろう。"),
-        ("run", None, "ルールができた", "「実行」をタップしよう。"),
-        ("control", "right", "進みながらこうげき", "「→」を押し続けて敵をたおそう。{n}/{m}体"),
-        ("control", "right", "ぜんぶたおした！", "「→」を押してゴールを目指そう。"),
+        ("run", None, "ステージ6に挑戦！", ""),
+        ("control", "right", "敵がたくさん！", "近くまで進んで、どうすれば倒せるか考えてみよう。"),
+        ("palette_mode", None, "敵を倒しながら進めるルールを考えてみよう。", ""),
+        ("run", None, "試してみよう", "作ったルールを実行して、うまく動くか確かめよう。"),
+        ("control", "right", "うまく動いているかな？", "敵をたおしながら進めるか試してみよう。"),
+        ("control", "right", "残りの敵をたおして、ゴールを目指そう。", ""),
     ),
     7: (
-        ("palette_mode", None, "「もし」ブロック", "穴の前で自動ジャンプさせよう。「ブロック一覧」を押そう。"),
-        ("palette_tab", "cond", "「もし」を選ぼう", "上の「もし」タブをタップしよう。"),
-        ("palette_event", "pit_ahead", "条件を選ぼう", "「穴が前にある」ブロックを選ぼう。"),
-        ("palette_action", "jump", "動きを選ぼう", "「ジャンプする」ブロックを選ぼう。"),
-        ("run", None, "ルールができた", "「実行」をタップしよう。"),
-        ("control", "right", "「→」で進もう", "「→」を押し続けよう。穴の前で自動ジャンプするよ。"),
-        ("control", "right", "自動ジャンプ成功！", "「→」を押し続けてゴールへ進もう。"),
+        ("palette_mode", None, "ステージ7に挑戦！", ""),
+        ("palette_action", "jump", "穴を自動で飛び越えるためにはどうすればいいかな？", ""),
+        ("run", None, "試してみよう", "作ったルールがコースでどう動くか、試してみよう。"),
+        ("control", "right", "コースを進もう", "自分のルールで穴を越えられるか確かめよう。"),
+        ("control", "right", "自動で越えられたね！", ""),
     ),
     8: (
-        ("palette_mode", None, "もう1つの「もし」", "敵の前で自動こうげき！「ブロック一覧」を押そう。"),
-        ("palette_tab", "cond", "「もし」を選ぼう", "上の「もし」タブをタップしよう。"),
-        ("palette_event", "enemy_ahead", "条件を選ぼう", "「敵が前にいる」ブロックを選ぼう。"),
-        ("palette_action", "attack", "動きを選ぼう", "「こうげきする」ブロックを選ぼう。"),
-        ("run", None, "ルールができた", "「実行」をタップしよう。"),
-        ("control", "right", "「→」で進もう", "「→」を押し続けよう。敵の前で自動こうげきするよ。"),
-        ("control", "right", "自動こうげき成功！", "「→」を押し続けて全員たおそう。{n}/{m}体"),
+        ("palette_mode", None, "ステージ8に挑戦！", "上の「ブロック一覧」をタップしよう。"),
+        (
+            "palette_tab",
+            "cond",
+            "敵の様子に合わせて動くには、何が必要かな？",
+            "「もし」を使うと、敵が近くにいるときだけ攻撃できるよ。",
+        ),
+        ("run", None, "試してみよう", "作ったルールが敵の前でどう動くか、試してみよう。"),
+        ("control", "right", "コースを進もう", "自分のルールで敵をたおせるか確かめよう。"),
+        ("control", "right", "自動で攻撃できたね！", "残りの敵にもルールがうまく働くか試そう。"),
+    ),
+    9: (
+        (None, None, "ステージ9に挑戦！", "穴や壁、敵がいるよ。どんなルールが必要かな？"),
+    ),
+    10: (
+        (None, None, "最後のコース！", "穴や壁、敵がいるよ。どうすれば家まで帰れるかな？"),
     ),
 }
 STAGE_TUTORIAL_START = {}
 STAGE_TUTORIAL_END = {}
-_targets = list(TUTORIAL_TARGETS)
-_texts = list(TUTORIAL_TEXT_JA)
-for _stage, _steps in _NEW_TUTORIALS.items():
+TUTORIAL_TARGETS = ()
+TUTORIAL_TEXT_JA = ()
+_targets = []
+_texts = []
+for _stage, _steps in STAGE_TUTORIALS.items():
     STAGE_TUTORIAL_START[_stage] = len(_targets)
     for _field, _value, _title, _prompt in _steps:
         _targets.append((_field, _value))
-        _texts.append((_title, _prompt, ""))
+        _texts.append((_field, _value, _title, _prompt))
     STAGE_TUTORIAL_END[_stage] = len(_targets) - 1
 TUTORIAL_TARGETS = tuple(_targets)
 TUTORIAL_TEXT_JA = tuple(_texts)
+TUTORIAL_IDLE = len(TUTORIAL_TARGETS) - 1
 
 # クリアしたときに出す、その面で学んだことのまとめ
 WON_TEXT_JA = {
@@ -380,12 +331,14 @@ class Player:
 
 
 class Enemy:
-    def __init__(self, x):
-        self.x = float(x)
-        self.home_x = float(x)
-        self.direction = -1
+    def __init__(self, x, y=None):
         self.width = 30
         self.height = 32
+        self.x = float(x)
+        self.home_x = float(x)
+        self.y = float(GROUND_Y - self.height if y is None else y)
+        self.home_y = self.y
+        self.direction = -1
         self.alive = True
 
     def update(self):
@@ -395,6 +348,7 @@ class Enemy:
 
     def reset(self):
         self.x = self.home_x
+        self.y = self.home_y
         self.direction = -1
         self.alive = True
 
@@ -403,11 +357,8 @@ class Enemy:
 class StageProgress:
     gap_crossed: bool = False
     stage3_moved_left: bool = False
-    stage3_pen_collected: bool = False
-    large_jump_used: bool = False
     auto_jump_used: bool = False
     auto_attack_used: bool = False
-    combined_action_used: bool = False
 
 
 class BlockGame:
@@ -425,10 +376,6 @@ class BlockGame:
         self.pens_collected = set()
         self.stage_complete = False
         self.progress = StageProgress()
-        self.rule_created_timer = 0
-        self.rule_created_label = ""
-        self.failure_notice_timer = 0
-        self.failure_message = ""
         self.enemies = []
         self.facing_direction = 1
         self.tutorial_step = 0
@@ -437,8 +384,8 @@ class BlockGame:
         self.selected_rule = 0
         self.stage3_elements = []
         self.selected_stage3_element = "pit"
-        self.selected_stage3_location = "left_1"
         self.stage3_view = "motion"
+        self.stage3_camera_x = 0
         self.pending_event = None
 
     @property
@@ -451,12 +398,12 @@ class BlockGame:
         if self.stage == EXTRA_STAGE:
             obstacles += tuple(
                 pygame.Rect(
-                    STAGE3_LOCATIONS[location] - 29,
-                    GROUND_Y - 42,
+                    round(position - 29),
+                    round(vertical_y - 21),
                     58,
                     42,
                 )
-                for element, location in self.stage3_elements
+                for element, position, vertical_y in self.stage3_elements
                 if element == "obstacle"
             )
         return obstacles
@@ -466,8 +413,8 @@ class BlockGame:
         pits = STAGE_PITS[self.stage]
         if self.stage == EXTRA_STAGE:
             pits += tuple(
-                pygame.Rect(STAGE3_LOCATIONS[location] - 35, GROUND_Y, 70, 100)
-                for element, location in self.stage3_elements
+                pygame.Rect(round(position - 35), GROUND_Y, 70, 100)
+                for element, position, _ in self.stage3_elements
                 if element == "pit"
             )
         return pits
@@ -483,21 +430,6 @@ class BlockGame:
     @property
     def all_enemies_defeated(self):
         return self.defeated_enemy_count == len(self.enemies)
-
-    @property
-    def goal_unlocked(self):
-        if self.stage_complete:
-            return True
-        for requirement in GOAL_REQUIREMENTS[self.stage]:
-            if requirement == "enemies":
-                if not self.enemies or not self.all_enemies_defeated:
-                    return False
-            elif requirement == "all_enemies":
-                if not self.all_enemies_defeated:
-                    return False
-            elif not getattr(self.progress, requirement):
-                return False
-        return True
 
     def stage_is_unlocked(self, stage):
         if stage == 1:
@@ -519,23 +451,19 @@ class BlockGame:
         self.won = False
         self.stage_complete = False
         self.progress = StageProgress()
-        self.progress.stage3_pen_collected = stage == 3 and stage in self.pens_collected
         self.previous_pressed_buttons.clear()
         self.attack_cooldown = 0
         self.facing_direction = 1
-        self.rule_created_timer = 0
-        self.failure_notice_timer = 0
-        self.tutorial_step = {1: 0, 2: 3, 3: 11, 4: 17}.get(
-            stage, STAGE_TUTORIAL_START.get(stage, TUTORIAL_IDLE)
-        )
+        self.tutorial_step = STAGE_TUTORIAL_START.get(stage, TUTORIAL_IDLE)
         self.editor_mode = "script"
         self.palette_category = "event"
         self.pending_event = None
         self.stage3_view = "motion"
         if stage == 11:
+            self.stage3_camera_x = 0
             self.enemies = [
-                Enemy(STAGE3_LOCATIONS[location] - 15)
-                for element, location in self.stage3_elements
+                Enemy(round(position - 15), round(vertical_y - 16))
+                for element, position, vertical_y in self.stage3_elements
                 if element == "enemy"
             ]
 
@@ -562,23 +490,26 @@ class BlockGame:
             if self.tutorial_target == ("run", None):
                 self.advance_tutorial()  # すでに実行中なので「実行」ステップは飛ばす
 
-    def place_stage3_element(self):
+    def place_stage3_element(self, world_x, world_y):
         if self.stage != EXTRA_STAGE:
             return
         element = self.selected_stage3_element
-        location = self.selected_stage3_location
-        self.stage3_elements = [
-            placement
-            for placement in self.stage3_elements
-            if placement != (element, location)
-        ]
-        self.stage3_elements.append((element, location))
-        if element == "enemy":
-            x = STAGE3_LOCATIONS[location] - 15
-            self.enemies = [
-                enemy for enemy in self.enemies if enemy.home_x != x
-            ]
-            self.enemies.append(Enemy(x))
+        half_width = {"pit": 35, "enemy": 15, "obstacle": 29}[element]
+        position = round(
+            max(half_width, min(self.world_width - half_width, world_x))
+        )
+        if element == "pit":
+            vertical_position = GROUND_Y
+        else:
+            half_height = {"enemy": 16, "obstacle": 21}[element]
+            vertical_position = round(
+                max(half_height, min(GROUND_Y - half_height, world_y))
+            )
+            if element == "enemy":
+                self.enemies.append(
+                    Enemy(position - 15, vertical_position - 16)
+                )
+        self.stage3_elements.append((element, position, vertical_position))
         self.running = False
 
     def event_is_active(self, event, pressed_buttons):
@@ -628,7 +559,7 @@ class BlockGame:
             return
         player_center_y = self.player.y + self.player.height / 2
         for enemy in self.enemies:
-            enemy_center_y = GROUND_Y - enemy.height / 2
+            enemy_center_y = enemy.y + enemy.height / 2
             in_attack_range = (
                 enemy.x <= self.player.x
                 and enemy.x + enemy.width >= self.player.x - 68
@@ -645,7 +576,7 @@ class BlockGame:
                 self.attack_cooldown = 24
                 break
 
-    def respawn(self, message):
+    def respawn(self):
         self.player.reset()
         if self.stage == 3:
             self.player.x = 280.0
@@ -653,8 +584,6 @@ class BlockGame:
         self.attack_cooldown = 0
         for enemy in self.enemies:
             enemy.reset()
-        self.failure_message = message
-        self.failure_notice_timer = 120
 
     def update_stage_tutorial(self):
         start = STAGE_TUTORIAL_START.get(self.stage)
@@ -663,7 +592,7 @@ class BlockGame:
         rel = self.tutorial_step - start
         p = self.player
         if self.stage == 5:
-            if rel == 1 and self.pits and p.x >= self.pits[0].left - 22:  # 穴のふちぎりぎりで止まる
+            if rel == 1 and self.pits and p.x >= self.pits[0].left - 22:
                 self.advance_tutorial()
                 self.running = False
             elif rel == 4 and self.progress.gap_crossed:
@@ -674,18 +603,16 @@ class BlockGame:
             ):
                 self.advance_tutorial()
                 self.running = False
-            elif rel == 6 and self.all_enemies_defeated:
+            elif rel == 4 and self.all_enemies_defeated:
                 self.advance_tutorial()
         elif self.stage == 7:
-            if rel == 5 and self.progress.auto_jump_used:
+            if rel == 3 and self.progress.auto_jump_used:
                 self.advance_tutorial()
         elif self.stage == 8:
-            if rel == 5 and self.progress.auto_attack_used:
+            if rel == 3 and self.progress.auto_attack_used:
                 self.advance_tutorial()
 
     def update(self, pressed_buttons):
-        self.rule_created_timer = max(0, self.rule_created_timer - 1)
-        self.failure_notice_timer = max(0, self.failure_notice_timer - 1)
         if not self.running:
             self.previous_pressed_buttons = set(pressed_buttons)
             return
@@ -697,12 +624,6 @@ class BlockGame:
             if self.event_is_active(rule["button"], pressed_buttons)
         ]
         actions = {rule["action"] for rule in active_rules}
-        button_actions = {}
-        for rule in active_rules:
-            button_actions.setdefault(rule["button"], set()).add(rule["action"])
-        combined_action_active = any(
-            {"right", "attack"} <= acts for acts in button_actions.values()
-        )
         action_amounts = {
             action: max(
                 rule.get("amount", 1)
@@ -735,8 +656,6 @@ class BlockGame:
         )
         if jump_rule is not None and self.player.on_ground:
             jump_amount = action_amounts.get("jump", 1)
-            if self.stage == 5 and jump_amount >= 4:
-                self.progress.large_jump_used = True
             if jump_rule["button"] == "pit_ahead":
                 self.progress.auto_jump_used = True
             self.player.vy = JUMP_SPEED - (jump_amount - 1) * 1.2
@@ -748,8 +667,6 @@ class BlockGame:
         elif self.attack_cooldown > 0:
             self.attack_cooldown -= 1
         if self.defeated_enemy_count > defeated_before_attack:
-            if combined_action_active:
-                self.progress.combined_action_used = True
             if any(
                 rule["button"] == "enemy_ahead" and rule["action"] == "attack"
                 for rule in active_rules
@@ -759,7 +676,6 @@ class BlockGame:
             if enemy.alive:
                 enemy.update()
 
-        previous_x = self.player.x
         self.player.update(horizontal_speed, self.obstacles, self.world_width, self.pits)
         if self.stage in PEN_POSITIONS and self.stage not in self.pens_collected:
             pen_rect = get_pen_rect(self.stage)
@@ -771,26 +687,6 @@ class BlockGame:
             )
             if player_rect.colliderect(pen_rect):
                 self.pens_collected.add(self.stage)
-                if self.stage == 3:
-                    self.progress.stage3_pen_collected = True
-        goal_left = STAGE_GOALS[self.stage] - GOAL_WIDTH // 2
-        goal_right = goal_left + GOAL_WIDTH
-        crosses_goal = (
-            horizontal_speed > 0
-            and previous_x + self.player.width <= goal_left
-            and self.player.x + self.player.width > goal_left
-        ) or (
-            horizontal_speed < 0
-            and previous_x >= goal_right
-            and self.player.x < goal_right
-        )
-        if not self.goal_unlocked and crosses_goal:
-            self.player.x = (
-                goal_left - self.player.width
-                if horizontal_speed > 0
-                else float(goal_right)
-            )
-
         if self.pits and any(
             self.player.x > pit.right for pit in self.pits
         ) and self.player.y + self.player.height <= GROUND_Y:
@@ -801,36 +697,65 @@ class BlockGame:
         elif self.stage == 2 and self.tutorial_step == 8:
             if self.progress.gap_crossed:
                 self.advance_tutorial()
-        elif self.stage == 3 and self.tutorial_step == 15:
+        elif (
+            self.stage == 3
+            and self.tutorial_step == STAGE_TUTORIAL_START[3] + 2
+        ):
             if self.progress.stage3_moved_left:
                 self.advance_tutorial()
-        elif self.stage == 4 and self.tutorial_step == 17:
+        elif (
+            self.stage == 4
+            and self.tutorial_step == STAGE_TUTORIAL_START[4]
+        ):
             if any(enemy.alive and abs(enemy.x - self.player.x) < 64 for enemy in self.enemies):
                 self.advance_tutorial()
                 self.running = False
-        elif self.stage == 4 and self.tutorial_step == 22:
+        elif (
+            self.stage == 4
+            and self.tutorial_step == STAGE_TUTORIAL_START[4] + 3
+        ):
             if not self.enemies[0].alive:
                 self.advance_tutorial()
-        elif self.stage == 4 and self.tutorial_step == 23:
-            if not self.enemies[1].alive:
-                self.tutorial_step = 25
-            elif abs(self.enemies[1].x - self.player.x) < 64:
-                self.advance_tutorial()
-        elif self.stage == 4 and self.tutorial_step == 24:
-            if not self.enemies[-1].alive:
+        elif (
+            self.stage == 4
+            and self.tutorial_step == STAGE_TUTORIAL_START[4] + 4
+        ):
+            if self.all_enemies_defeated:
                 self.advance_tutorial()
         self.update_stage_tutorial()
         if self.player.y > GAME_HEIGHT + 22:
-            self.respawn("穴に落ちた！ ジャンプを工夫してみよう")
+            self.respawn()
             return
-        if self.stage >= 2 and any(
-            enemy.alive
-            and abs(enemy.x - self.player.x) < 27
-            and self.player.y + self.player.height >= GROUND_Y - 4
-            for enemy in self.enemies
-        ):
-            self.respawn("敵にぶつかった！ 攻撃を使おう")
-            return
+        if self.stage >= 2:
+            player_rect = pygame.Rect(
+                round(self.player.x),
+                round(self.player.y),
+                self.player.width,
+                self.player.height,
+            )
+            if self.stage == EXTRA_STAGE:
+                enemy_collision = any(
+                    enemy.alive
+                    and player_rect.colliderect(
+                        pygame.Rect(
+                            round(enemy.x),
+                            round(enemy.y),
+                            enemy.width,
+                            enemy.height,
+                        )
+                    )
+                    for enemy in self.enemies
+                )
+            else:
+                enemy_collision = any(
+                    enemy.alive
+                    and abs(enemy.x - self.player.x) < 27
+                    and self.player.y + self.player.height >= GROUND_Y - 4
+                    for enemy in self.enemies
+                )
+            if enemy_collision:
+                self.respawn()
+                return
         player_rect = pygame.Rect(
             round(self.player.x),
             round(self.player.y),
@@ -844,18 +769,12 @@ class BlockGame:
             GOAL_HEIGHT,
         )
         if player_rect.colliderect(goal_rect) and not self.won:
-            if not self.goal_unlocked:
-                return
             self.won = True
             self.running = False
             self.stage_complete = True
             self.cleared_stages.add(self.stage)
-            if self.stage in (1, 2, 3):
-                self.tutorial_step = 10
-            elif self.stage == 4:
-                self.tutorial_step = 26
-            elif self.stage in (5, 6, 7, 8, 9, 10):
-                self.tutorial_step = 10  # 「次の面へ」ボタンを光らせる
+            if self.stage in STAGE_TUTORIAL_END:
+                self.tutorial_step = STAGE_TUTORIAL_END[self.stage]
 
 
 def tap_rule_field(game, field, index):
@@ -946,21 +865,38 @@ def handle_editor_tap(
         return True
     if not workspace.collidepoint(point):
         return False
+    minimap_status_view = (
+        game.editor_mode == "script" and game.stage3_view == "stage"
+    )
+    minimap_builder_view = (
+        game.editor_mode == "palette" and game.palette_category == "stage"
+    )
+    if (
+        game.stage == EXTRA_STAGE
+        and not game.running
+        and (minimap_status_view or minimap_builder_view)
+    ):
+        minimap = get_stage_minimap_layout(
+            workspace, status_view=minimap_status_view
+        )
+        if minimap.collidepoint(point):
+            world_x = (
+                (point[0] - minimap.left) / minimap.width * game.world_width
+            )
+            game.stage3_camera_x = max(
+                0,
+                min(
+                    game.world_width - SCREEN_WIDTH,
+                    round(world_x - SCREEN_WIDTH / 2),
+                ),
+            )
+            return True
     if game.editor_mode == "script" and game.stage == EXTRA_STAGE:
         tabs = get_stage3_view_layout(workspace)
         for view, rect in tabs.items():
             if rect.collidepoint(point):
                 game.stage3_view = view
                 return True
-        if game.stage3_view == "stage":
-            for location, rect in get_stage_status_layout(workspace)["locations"].items():
-                if rect.collidepoint(point):
-                    game.selected_stage3_location = location
-                    game.editor_mode = "palette"
-                    game.palette_category = "stage"
-                    game.stop()
-                    return True
-            return False
     if game.editor_mode == "palette":
         category_rects = get_palette_category_layout(workspace, game.stage)
         for category, rect in category_rects.items():
@@ -975,13 +911,6 @@ def handle_editor_tap(
                 if rect.collidepoint(point):
                     game.selected_stage3_element = element
                     return True
-            for location, rect in stage_layout["locations"].items():
-                if rect.collidepoint(point):
-                    game.selected_stage3_location = location
-                    return True
-            if stage_layout["place"].collidepoint(point):
-                game.place_stage3_element()
-                return True
             return False
         for value, rect in get_palette_block_layout(workspace, game.palette_category):
             if rect.collidepoint(point):
@@ -1000,17 +929,6 @@ def handle_editor_tap(
                             }
                         )
                         game.selected_rule = len(game.rules) - 1
-                        ev = game.pending_event
-                        if ev in CONDITIONS:
-                            game.rule_created_label = (
-                                f"もし{EVENT_LABELS_JA[ev]}なら{ACTION_LABELS_JA[value]}！"
-                            )
-                        else:
-                            game.rule_created_label = (
-                                f"{EVENT_LABELS_JA[ev]}を押すと"
-                                f"{ACTION_LABELS_JA[value]}！"
-                            )
-                        game.rule_created_timer = 90
                         game.pending_event = None
                         game.editor_mode = "script"
                         game.stage3_view = "motion"
@@ -1081,80 +999,56 @@ def draw_highlight(surface, rect):
     pygame.draw.rect(surface, (255, 239, 93), halo, 4)
 
 
-def get_course_coach(game):
-    """9・10面用: 進行状況に合わせて、次の場面のヒントを出す。"""
-    p = game.player
-    n, m = game.defeated_enemy_count, len(game.enemies)
-    if not game.running:
-        if game.stage == 10:
-            return "最後のコース！", "ギミックを組み合わせて、おうちに帰ろう。「実行」をタップ。"
-        return "ルールを準備しよう", "穴・壁・敵があるよ。ルールを確認して「実行」をタップ。"
-    hazards = []
-    for pit in game.pits:
-        if pit.left > p.x - 40:
-            hazards.append((pit.left, "bigpit" if pit.width >= 100 else "pit"))
-    for wall in game.obstacles:
-        if wall.left > p.x - 40:
-            hazards.append((wall.left, "wall"))
-    for enemy in game.enemies:
-        if enemy.alive and enemy.x > p.x - 20:
-            hazards.append((enemy.x, "enemy"))
-    if not hazards:
-        if not game.all_enemies_defeated:
-            return "敵が残っているよ", f"戻ってこうげき！ あと{m - n}体"
-        return "ゴールが近い！", "「→」を押してゴールまで進もう。"
-    x, kind = min(hazards)
-    if x - p.x > 300:
-        return "コースを進もう", f"「→」を押して進もう。敵 {n}/{m}体"
-    return {
-        "pit": ("穴が近いよ！", "「もし穴が前にあるなら」か「○」でジャンプ！"),
-        "bigpit": ("大きな穴だ！", "ジャンプの数字を大きくして越えよう。"),
-        "wall": ("壁だ！", "ジャンプして、壁を乗りこえよう。"),
-        "enemy": ("敵だ！", "「×」か「もし敵が前にいるなら」でこうげき！"),
-    }[kind]
+def stage7_highlight_active(game):
+    return game.stage == 7 and any(
+        pit.left - game.player.width - 22 <= game.player.x <= pit.left
+        for pit in game.pits
+    )
 
 
-def draw_tutorial(surface, game, fonts):
-    title_font, _, small_font = fonts
+
+
+def get_tutorial_message(game):
     n, m = game.defeated_enemy_count, len(game.enemies)
-    if game.won and game.stage not in (4, EXTRA_STAGE):
+    if game.won and 5 <= game.stage < EXTRA_STAGE:
         title, prompt = WON_TEXT_JA.get(
             game.stage,
             ("ステージクリア！", f"ステージ{game.stage}をクリアしたよ。次へ進もう"),
         )
-    elif game.stage == 2 and game.tutorial_step == 3:
-        title = "穴の手前まで進もう"
-        prompt = "穴の手前まで進もう"
-    elif game.stage == 3 and game.tutorial_step == 15:
-        title = "左のペンを取ろう"
-        prompt = "「←」を押して左のペンを取ろう。穴は○でジャンプしてね。"
-    elif game.stage == 3 and game.tutorial_step == 16:
-        title = "ペンを取ったら右へ"
-        if game.progress.stage3_pen_collected:
-            prompt = "ペンを取ったね。右のゴールへ戻ろう。"
-        else:
-            prompt = "もう少し左へ進んでペンを取ろう。"
     elif game.stage == EXTRA_STAGE:
         title = "自由に作ってみよう"
         prompt = "自由にステージを作ってクリアしてみよう"
-    elif game.stage in (9, 10):
-        title, prompt = get_course_coach(game)
     else:
-        title, prompt, _ = TUTORIAL_TEXT_JA[game.tutorial_step]
+        _, _, title, prompt = TUTORIAL_TEXT_JA[game.tutorial_step]
         prompt = prompt.format(n=n, m=m)
         if game.tutorial_target == ("jump_amount", None) and not any(
             rule["action"] == "jump" for rule in game.rules
         ):
-            prompt = "「ブロック一覧」で「○→ジャンプ」を作ろう。"
+            prompt = "まだジャンプのルールがないよ。どうすればジャンプできるかな？"
+    return title, prompt
 
-    bubble = pygame.Rect(12, 49, SCREEN_WIDTH - 24, 82)
+
+def draw_tutorial(surface, game, fonts):
+    title_font, _, small_font = fonts
+    title_lines, prompt_lines, bubble_height = get_tutorial_layout(game, fonts)
+    bubble = pygame.Rect(12, 49, SCREEN_WIDTH - 24, bubble_height)
     pygame.draw.rect(surface, (48, 101, 111), bubble.move(0, 3))
     pygame.draw.rect(surface, (255, 255, 240), bubble)
     pygame.draw.rect(surface, (44, 105, 117), bubble, 2)
-    draw_text(surface, title_font, title, (28, 82, 94), (bubble.centerx, bubble.y + 7), "midtop")
-    prompt_lines = wrap_text(small_font, prompt, bubble.width - 24)
-    line_height = 18
-    text_y = bubble.y + 38
+    title_line_height = title_font.get_linesize()
+    for line_index, line in enumerate(title_lines):
+        draw_text(
+            surface,
+            title_font,
+            line,
+            (28, 82, 94),
+            (bubble.centerx, bubble.y + 7 + line_index * title_line_height),
+            "midtop",
+        )
+    line_height = small_font.get_linesize()
+    text_y = bubble.y + 7 + len(title_lines) * title_line_height
+    if title_lines and prompt_lines:
+        text_y += 4
     for line_index, line in enumerate(prompt_lines):
         draw_text(
             surface,
@@ -1164,24 +1058,6 @@ def draw_tutorial(surface, game, fonts):
             (bubble.centerx, text_y + line_index * line_height),
             "midtop",
         )
-
-
-def get_goal_hint(game):
-    if game.goal_unlocked:
-        return None
-    hints = {
-        2: "穴を越えよう",
-        3: "左のペンを取って、左へ動こう",
-        4: "敵をぜんぶたおそう",
-        5: "ジャンプの数字を4以上にしよう",
-        6: "同じボタンに右と攻撃を入れよう",
-        7: "もし穴が前にあるならジャンプ",
-        8: "もし敵が前にいるならこうげき",
-        9: "穴を越えて敵をぜんぶたおそう",
-        10: "敵をぜんぶたおして家へ帰ろう",
-        EXTRA_STAGE: "配置した敵をぜんぶたおそう",
-    }
-    return hints.get(game.stage)
 
 
 def wrap_text(font, text, max_width):
@@ -1199,12 +1075,33 @@ def wrap_text(font, text, max_width):
     return lines
 
 
+def get_tutorial_layout(game, fonts):
+    title_font, _, small_font = fonts
+    title, prompt = get_tutorial_message(game)
+    max_width = SCREEN_WIDTH - 48
+    title_lines = wrap_text(title_font, title, max_width)
+    prompt_lines = wrap_text(small_font, prompt, max_width)
+    content_height = (
+        len(title_lines) * title_font.get_linesize()
+        + len(prompt_lines) * small_font.get_linesize()
+    )
+    if title_lines and prompt_lines:
+        content_height += 4
+    bubble_height = max(82, 14 + content_height)
+    return title_lines, prompt_lines, bubble_height
+
+
 def draw_game(surface, game, fonts, control_rects, pressed_buttons):
     title_font, _, small_font = fonts
     surface.fill((145, 211, 245), (0, 0, SCREEN_WIDTH, GAME_HEIGHT))
     pygame.draw.circle(surface, (255, 224, 110), (SCREEN_WIDTH - 48, 78), 28)
 
-    camera_x = max(0, min(int(game.player.x - 150), game.world_width - SCREEN_WIDTH))
+    if game.stage == EXTRA_STAGE and not game.running:
+        camera_x = game.stage3_camera_x
+    else:
+        camera_x = max(
+            0, min(int(game.player.x - 150), game.world_width - SCREEN_WIDTH)
+        )
     for cloud_x, cloud_y in ((120, 98), (435, 145), (730, 124), (1080, 86), (1500, 140), (1970, 92), (2490, 138), (3040, 94), (3610, 130)):
         screen_x = cloud_x - camera_x
         if -90 < screen_x < SCREEN_WIDTH + 90:
@@ -1266,7 +1163,7 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
         if enemy.alive:
             enemy_rect = pygame.Rect(
                 round(enemy.x - camera_x),
-                GROUND_Y - enemy.height,
+                round(enemy.y),
                 enemy.width,
                 enemy.height,
             )
@@ -1279,17 +1176,16 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
 
     goal_x = STAGE_GOALS[game.stage] - camera_x
     if -30 < goal_x < SCREEN_WIDTH + 30:
-        gate_active = game.goal_unlocked
         if game.stage == 10:
-            wall_color = (238, 195, 126) if gate_active else (145, 145, 145)
-            roof_color = (166, 73, 62) if gate_active else (104, 104, 104)
-            roof_edge_color = (105, 57, 55) if gate_active else (76, 76, 76)
+            wall_color = (238, 195, 126)
+            roof_color = (166, 73, 62)
+            roof_edge_color = (105, 57, 55)
             house = pygame.Rect(goal_x - 34, GROUND_Y - 66, 68, 66)
             chimney = pygame.Rect(house.right - 20, house.top - 29, 13, 34)
             pygame.draw.rect(surface, roof_edge_color, chimney)
             pygame.draw.rect(
                 surface,
-                (221, 130, 93) if gate_active else (125, 125, 125),
+                (221, 130, 93),
                 chimney.inflate(-4, 0),
             )
             pygame.draw.polygon(
@@ -1315,11 +1211,11 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
             pygame.draw.rect(surface, wall_color, house)
             pygame.draw.rect(
                 surface,
-                (177, 115, 70) if gate_active else (113, 113, 113),
+                (177, 115, 70),
                 (house.left, house.top + 5, house.width, 6),
             )
-            window_color = (160, 223, 231) if gate_active else (119, 130, 135)
-            window_frame = (103, 70, 53) if gate_active else (82, 82, 82)
+            window_color = (160, 223, 231)
+            window_frame = (103, 70, 53)
             for window_x in (house.left + 9, house.right - 23):
                 window = pygame.Rect(window_x, house.top + 19, 14, 15)
                 pygame.draw.rect(surface, window_frame, window.inflate(4, 4))
@@ -1341,24 +1237,24 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
             door = pygame.Rect(house.centerx - 9, house.bottom - 34, 18, 34)
             pygame.draw.rect(
                 surface,
-                (116, 77, 52) if gate_active else (86, 86, 86),
+                (116, 77, 52),
                 door,
             )
             pygame.draw.line(
                 surface,
-                (211, 170, 105) if gate_active else (150, 150, 150),
+                (211, 170, 105),
                 (door.centerx, door.top + 2),
                 (door.centerx, door.bottom - 1),
                 2,
             )
             pygame.draw.rect(
                 surface,
-                (255, 220, 92) if gate_active else (175, 175, 175),
+                (255, 220, 92),
                 (door.right - 4, door.centery, 3, 3),
             )
             pygame.draw.rect(
                 surface,
-                (103, 70, 53) if gate_active else (82, 82, 82),
+                (103, 70, 53),
                 (house.left - 5, GROUND_Y - 5, house.width + 10, 5),
             )
             goal_label = "おうち"
@@ -1366,32 +1262,32 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
                 surface,
                 small_font,
                 goal_label,
-                (73, 218, 147) if gate_active else (134, 139, 150),
+                (73, 218, 147),
                 (goal_x, GROUND_Y - 76),
                 "midbottom",
             )
         else:
             pulse = pygame.time.get_ticks() / 360
             glow = 7 + round((1 + pygame.math.Vector2(1, 0).rotate_rad(pulse).x) * 5)
-            goal_color = (73, 218, 147) if gate_active else (134, 139, 150)
+            goal_color = (73, 218, 147)
             pygame.draw.ellipse(
                 surface,
-                (86, 177, 152) if gate_active else (128, 140, 153),
+                (86, 177, 152),
                 pygame.Rect(goal_x - 17 - glow, GROUND_Y - 112 - glow, 42 + glow * 2, 112 + glow * 2),
                 3,
             )
             pygame.draw.rect(
                 surface,
-                (54, 142, 106) if gate_active else (91, 101, 114),
+                (54, 142, 106),
                 (goal_x - GOAL_WIDTH // 2, GROUND_Y - GOAL_HEIGHT, GOAL_WIDTH, GOAL_HEIGHT),
             )
             pygame.draw.ellipse(
                 surface,
-                (139, 255, 189) if gate_active else (182, 187, 195),
+                (139, 255, 189),
                 (goal_x - 8, GROUND_Y - 101, 16, 95),
             )
             flag_swing = round(8 * pygame.math.Vector2(1, 0).rotate_rad(pulse).y)
-            flag_color = (255, 224, 91) if gate_active else (179, 183, 190)
+            flag_color = (255, 224, 91)
             pygame.draw.polygon(
                 surface,
                 flag_color,
@@ -1404,17 +1300,8 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
             goal_label = "ゴール"
             draw_text(surface, small_font, goal_label, goal_color, (goal_x + 15, GROUND_Y - 126), "midbottom")
 
-    goal_hint = get_goal_hint(game)
-    if goal_hint and -30 < goal_x < SCREEN_WIDTH + 30:
-        hint_rect = pygame.Rect(
-            max(8, min(SCREEN_WIDTH - 258, goal_x - 125)), 138, 250, 31
-        )
-        pygame.draw.rect(surface, (64, 79, 97), hint_rect, border_radius=8)
-        pygame.draw.rect(surface, (255, 222, 107), hint_rect, 2, border_radius=8)
-        draw_text(surface, small_font, goal_hint, (255, 250, 223), hint_rect.center, "center")
-
     player_rect = pygame.Rect(round(game.player.x - camera_x), round(game.player.y), game.player.width, game.player.height)
-    pygame.draw.rect(surface, (20, 23, 31), player_rect)
+    pygame.draw.rect(surface, (20, 23, 31), player_rect, border_radius=6)
     eye_center = (player_rect.centerx, player_rect.centery)
     pygame.draw.circle(surface, (255, 255, 255), eye_center, 9)
     pygame.draw.circle(surface, (20, 23, 31), eye_center, 4)
@@ -1460,7 +1347,11 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
             (54, 91, 135),
             enabled=game.running and button in pressed_buttons,
         )
-        if game.tutorial_target[0] == "control" and button in game.tutorial_target[1].split("+"):
+        if (
+            game.stage == 7
+            and stage7_highlight_active(game)
+            and game.tutorial_target == ("control", button)
+        ):
             draw_highlight(surface, rect)
     if game.running and any(
         rule["action"] == "attack"
@@ -1480,11 +1371,6 @@ def draw_game(surface, game, fonts, control_rects, pressed_buttons):
         banner = game.stage_clear_labels[game.stage - 1]
         draw_text(surface, title_font, banner, (255, 255, 255), (SCREEN_WIDTH // 2, 78), "midtop")
     draw_tutorial(surface, game, fonts)
-    if game.failure_notice_timer:
-        notice = pygame.Rect(26, 138, SCREEN_WIDTH - 52, 32)
-        pygame.draw.rect(surface, (174, 71, 68), notice, border_radius=8)
-        pygame.draw.rect(surface, (255, 230, 188), notice, 2, border_radius=8)
-        draw_text(surface, small_font, game.failure_message, (255, 255, 255), notice.center, "center")
 
 
 def get_rule_layout(workspace, rules, scroll, top_offset=0):
@@ -1535,21 +1421,85 @@ def get_stage3_view_layout(workspace):
     }
 
 
-def get_stage_status_layout(workspace):
-    gap = 8
-    panel_width = (workspace.width - 32 - gap * 2) // 3
-    panel_height = 140
-    panel_y = workspace.y + 82
-    locations = {
-        location: pygame.Rect(
-            workspace.x + 16 + (index % 3) * (panel_width + gap),
-            panel_y + (index // 3) * (panel_height + 8),
-            panel_width,
-            panel_height,
+def get_stage_minimap_layout(workspace, status_view=False):
+    if status_view:
+        return pygame.Rect(
+            workspace.x + 16,
+            workspace.y + 120,
+            workspace.width - 32,
+            118,
         )
-        for index, location in enumerate(STAGE3_LOCATIONS)
-    }
-    return {"locations": locations}
+    return pygame.Rect(
+        workspace.x + 16,
+        workspace.y + 190,
+        workspace.width - 32,
+        58,
+    )
+
+
+def draw_stage_minimap(surface, game, rect):
+    pygame.draw.rect(surface, (34, 43, 55), rect)
+    pygame.draw.rect(surface, (123, 143, 162), rect, 2)
+    scale = rect.width / game.world_width
+    ground_y = rect.bottom - 10
+    pygame.draw.line(
+        surface,
+        (112, 177, 115),
+        (rect.left + 2, ground_y),
+        (rect.right - 2, ground_y),
+        3,
+    )
+    map_top = rect.top + 4
+    map_height = ground_y - map_top
+
+    def map_y(world_y):
+        return map_top + round(world_y / GROUND_Y * map_height)
+
+    for pit in game.pits:
+        left = rect.left + round(pit.left * scale)
+        width = max(2, round(pit.width * scale))
+        pygame.draw.rect(
+            surface,
+            (77, 158, 194),
+            (left, ground_y - 6, width, 10),
+        )
+    for obstacle in game.obstacles:
+        x = rect.left + round(obstacle.centerx * scale)
+        y = map_y(obstacle.centery)
+        pygame.draw.rect(
+            surface,
+            (202, 132, 76),
+            (x - 2, y - 3, 4, 6),
+        )
+    for enemy in game.enemies:
+        if enemy.alive:
+            x = rect.left + round((enemy.x + enemy.width / 2) * scale)
+            y = map_y(enemy.y + enemy.height / 2)
+            pygame.draw.circle(surface, (218, 104, 119), (x, y), 3)
+
+    goal_x = rect.left + round(STAGE_GOALS[game.stage] * scale)
+    pygame.draw.line(
+        surface,
+        (255, 222, 113),
+        (goal_x, rect.top + 5),
+        (goal_x, ground_y),
+        2,
+    )
+    player_x = rect.left + round(
+        (game.player.x + game.player.width / 2) * scale
+    )
+    player_y = map_y(game.player.y + game.player.height / 2)
+    pygame.draw.circle(surface, (255, 243, 152), (player_x, player_y), 3)
+
+    viewport_width = max(3, round(SCREEN_WIDTH * scale))
+    viewport_x = rect.left + round(game.stage3_camera_x * scale)
+    viewport = pygame.Rect(
+        viewport_x,
+        rect.top + 2,
+        viewport_width,
+        rect.height - 4,
+    )
+    pygame.draw.rect(surface, (255, 255, 255), viewport, 2)
 
 
 def get_stage3_rule_scroll(workspace, game):
@@ -1622,25 +1572,7 @@ def get_stage_builder_layout(workspace):
         )
         for index, element in enumerate(STAGE3_ELEMENT_TYPES)
     }
-    locations = {
-        location: pygame.Rect(
-            workspace.x + 16 + (index % 3) * (button_width + button_gap),
-            workspace.y + 184 + (index // 3) * 60,
-            button_width,
-            48,
-        )
-        for index, location in enumerate(STAGE3_LOCATIONS)
-    }
-    return {
-        "elements": elements,
-        "locations": locations,
-        "place": pygame.Rect(
-            workspace.x + 16,
-            workspace.y + 314,
-            workspace.width - 32,
-            56,
-        ),
-    }
+    return {"elements": elements}
 
 
 def draw_editor(
@@ -1660,13 +1592,25 @@ def draw_editor(
     run_label = "停止" if game.running else "実行"
     run_color = (219, 108, 91) if game.running else (43, 166, 112)
     draw_button(surface, run_rect, run_label, small_font, run_color)
-    if game.tutorial_target == ("run", None):
+    if (
+        game.stage in (1, 7)
+        and not game.running
+        and not game.won
+        and (game.stage != 7 or stage7_highlight_active(game))
+        and game.tutorial_target == ("run", None)
+    ):
         draw_highlight(surface, run_rect)
     select_label = "面選択"
     draw_button(surface, select_rect, select_label, small_font, (75, 105, 163))
     mode_label = "ルールを見る" if game.editor_mode == "palette" else "ブロック一覧"
     draw_button(surface, mode_rect, mode_label, small_font, (75, 105, 163))
-    if game.tutorial_target == ("palette_mode", None):
+    if (
+        game.stage == 7
+        and stage7_highlight_active(game)
+        and game.editor_mode == "script"
+        and game.tutorial_target
+        in (("palette_mode", None), ("palette_action", "jump"))
+    ):
         draw_highlight(surface, mode_rect)
     next_stage = min(game.stage + 1, EXTRA_STAGE)
     if game.stage < 10:
@@ -1684,8 +1628,6 @@ def draw_editor(
         (56, 133, 109),
         enabled=stage_enabled,
     )
-    if game.tutorial_target == ("stage2", None):
-        draw_highlight(surface, next_rect)
 
     pygame.draw.rect(surface, (48, 59, 76), workspace)
     pygame.draw.rect(surface, (81, 96, 116), workspace, 2)
@@ -1696,23 +1638,37 @@ def draw_editor(
             "action": "うごき",
             "stage": "ステージ",
         }
-        for category, rect in get_palette_category_layout(
-            workspace, game.stage
-        ).items():
+        category_layout = get_palette_category_layout(workspace, game.stage)
+        for category, rect in category_layout.items():
             active = game.palette_category == category
             color = (69, 133, 190) if active else (69, 82, 103)
             draw_button(surface, rect, category_labels[category], small_font, color)
-            if game.tutorial_target == ("palette_tab", category):
-                draw_highlight(surface, rect)
 
+        highlighted_category = None
+        highlighted_block = None
+        if (
+            game.stage == 7
+            and stage7_highlight_active(game)
+            and game.tutorial_target == ("palette_action", "jump")
+        ):
+            if game.pending_event == "pit_ahead":
+                if game.palette_category == "action":
+                    highlighted_block = "jump"
+                else:
+                    highlighted_category = "action"
+            elif game.palette_category == "cond":
+                highlighted_block = "pit_ahead"
+            else:
+                highlighted_category = "cond"
+        if highlighted_category in category_layout:
+            draw_highlight(surface, category_layout[highlighted_category])
         if game.palette_category == "stage" and game.stage == EXTRA_STAGE:
             stage_layout = get_stage_builder_layout(workspace)
             element_labels = STAGE3_ELEMENT_LABELS_JA
-            location_labels = STAGE3_LOCATION_LABELS_JA
             draw_text(
                 surface,
                 small_font,
-                "配置するもの",
+                "ギミックを選んで、上のコースをタップして配置",
                 (221, 231, 244),
                 (workspace.centerx, workspace.y + 64),
                 "center",
@@ -1729,26 +1685,15 @@ def draw_editor(
             draw_text(
                 surface,
                 small_font,
-                "置く場所",
+                "ミニマップをタップして表示位置を移動",
                 (221, 231, 244),
-                (workspace.centerx, workspace.y + 154),
+                (workspace.centerx, workspace.y + 168),
                 "center",
             )
-            for location, rect in stage_layout["locations"].items():
-                active = game.selected_stage3_location == location
-                draw_button(
-                    surface,
-                    rect,
-                    location_labels[location],
-                    small_font,
-                    (69, 133, 190) if active else (69, 82, 103),
-                )
-            draw_button(
+            draw_stage_minimap(
                 surface,
-                stage_layout["place"],
-                "ここに置く",
-                small_font,
-                (43, 166, 112),
+                game,
+                get_stage_minimap_layout(workspace),
             )
         else:
             block_color = {
@@ -1779,10 +1724,7 @@ def draw_editor(
                         (rect.centerx, text_y + line_index * line_height),
                         "midtop",
                     )
-                if game.tutorial_target in (
-                    ("palette_event", block_value),
-                    ("palette_action", block_value),
-                ):
+                if block_value == highlighted_block:
                     draw_highlight(surface, rect)
     else:
         top_offset = 46 if game.stage == EXTRA_STAGE else 0
@@ -1799,80 +1741,17 @@ def draw_editor(
                 )
 
         if game.stage == EXTRA_STAGE and game.stage3_view == "stage":
-            status_layout = get_stage_status_layout(workspace)
-            location_labels = STAGE3_LOCATION_LABELS_JA
-            element_labels = STAGE3_ELEMENT_LABELS_JA
-            draw_text(
+            draw_stage_minimap(
                 surface,
-                small_font,
-                "場所をタップすると編集できます",
-                (221, 231, 244),
-                (workspace.centerx, workspace.y + 62),
-                "center",
+                game,
+                get_stage_minimap_layout(workspace, status_view=True),
             )
-            element_colors = {
-                "pit": (74, 158, 194),
-                "enemy": (184, 82, 105),
-                "obstacle": (187, 112, 64),
-            }
-            for location, rect in status_layout["locations"].items():
-                pygame.draw.rect(surface, (58, 72, 91), rect)
-                pygame.draw.rect(surface, (105, 124, 146), rect, 2)
-                draw_text(
-                    surface,
-                    small_font,
-                    location_labels[location],
-                    (255, 255, 255),
-                    (rect.centerx, rect.y + 8),
-                    "midtop",
-                )
-                placements = [
-                    element
-                    for element, placed_location in game.stage3_elements
-                    if placed_location == location
-                ]
-                if not placements:
-                    empty_label = "なし"
-                    draw_text(
-                        surface,
-                        small_font,
-                        empty_label,
-                        (164, 184, 198),
-                        (rect.centerx, rect.centery + 12),
-                        "center",
-                    )
-                else:
-                    for index, element in enumerate(placements):
-                        item_rect = pygame.Rect(
-                            rect.x + 7,
-                            rect.y + 35 + index * 29,
-                            rect.width - 14,
-                            24,
-                        )
-                        pygame.draw.rect(
-                            surface,
-                            element_colors[element],
-                            item_rect,
-                        )
-                        pygame.draw.circle(
-                            surface,
-                            (255, 255, 255),
-                            (item_rect.x + 9, item_rect.centery),
-                            3,
-                        )
-                        draw_text(
-                            surface,
-                            small_font,
-                            element_labels[element],
-                            (255, 255, 255),
-                            (item_rect.x + 16, item_rect.centery),
-                            "midleft",
-                        )
         else:
             clip = surface.get_clip()
             surface.set_clip(workspace)
             event_labels = EVENT_LABELS_JA
             action_labels = ACTION_LABELS_JA
+            target_field, target_index = game.tutorial_target
             for row in get_rule_layout(
                 workspace, game.rules, scroll, top_offset
             ):
@@ -1965,16 +1844,10 @@ def draw_editor(
                     "midleft",
                 )
                 draw_button(surface, row["delete"], "×", small_font, (192, 83, 72))
-                target_type, target_index = game.tutorial_target
-                if (
-                    game.tutorial_target == ("jump_amount", None)
-                    and action == "jump"
-                ):
-                    draw_highlight(surface, row["amount"])
-                elif target_index == row["index"]:
-                    if target_type == "rule_trigger":
+                if game.stage == 1 and row["index"] == target_index:
+                    if target_field == "rule_trigger":
                         draw_highlight(surface, row["trigger"])
-                    elif target_type == "rule_action":
+                    elif target_field == "rule_action":
                         draw_highlight(surface, row["action"])
             surface.set_clip(clip)
 
@@ -2004,20 +1877,6 @@ def draw_editor(
             if not game.rules:
                 empty_text = "ブロック一覧からイベントを追加"
                 draw_text(surface, small_font, empty_text, (162, 176, 195), workspace.center, "center")
-
-    if game.running:
-        dimmer = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT - GAME_HEIGHT), pygame.SRCALPHA)
-        dimmer.fill((8, 14, 25, 105))
-        surface.blit(dimmer, (0, GAME_HEIGHT))
-        draw_button(surface, run_rect, "停止", small_font, (219, 108, 91))
-
-    if game.rule_created_timer:
-        message = pygame.Rect(22, workspace.y + 10, SCREEN_WIDTH - 44, 52)
-        pygame.draw.rect(surface, (43, 166, 112), message, border_radius=10)
-        pygame.draw.rect(surface, (255, 244, 172), message, 3, border_radius=10)
-        draw_text(surface, small_font, "ルール完成！", (255, 255, 255), (message.centerx, message.y + 7), "midtop")
-        draw_text(surface, small_font, game.rule_created_label, (255, 249, 213), (message.centerx, message.bottom - 8), "midbottom")
-
 
 def get_stage_select_layout():
     stages = {
@@ -2132,11 +1991,6 @@ async def main():
     scroll_finger = None
     last_scroll_y = 0
 
-    def to_point(event):
-        if event.type in (pygame.FINGERDOWN, pygame.FINGERMOTION):
-            return (round(event.x * SCREEN_WIDTH), round(event.y * SCREEN_HEIGHT))
-        return event.pos
-
     while True:
         for raw_event in pygame.event.get():
             event = raw_event
@@ -2184,6 +2038,18 @@ async def main():
                                 scroll = 0
                                 finger_controls.clear()
                             break
+                    continue
+                if (
+                    game.stage == EXTRA_STAGE
+                    and not game.running
+                    and game.editor_mode == "palette"
+                    and game.palette_category == "stage"
+                    and point[1] < control_y
+                ):
+                    game.place_stage3_element(
+                        point[0] + game.stage3_camera_x,
+                        point[1],
+                    )
                     continue
                 control = next(
                     (button for button, rect in control_rects.items() if rect.collidepoint(point)),
