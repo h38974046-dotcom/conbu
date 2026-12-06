@@ -232,6 +232,9 @@ PEN_FOUND_LABELS = {
 
 FONT_PATH = "fonts/DotGothic16-Regular.ttf"
 
+# 画面サイズの確認用表示。原因がわかったら False にする
+DEBUG_VIEW = True
+
 
 def choose_font(size):
     try:
@@ -2169,6 +2172,23 @@ async def main():
 
         # 固定サイズの画面を、縦横比を保ってウィンドウ中央に表示
         scale, off_x, off_y, draw_w, draw_h = view
+        if DEBUG_VIEW:
+            try:
+                import platform
+                js = (
+                    f"{int(platform.window.innerWidth)}x{int(platform.window.innerHeight)}"
+                    f" dpr{platform.window.devicePixelRatio}"
+                )
+            except Exception:
+                js = "no-js"
+            pygame.draw.rect(screen, (0, 0, 0), (0, 0, SCREEN_WIDTH, 16))
+            draw_text(
+                screen,
+                small_font,
+                f"surf {win_w}x{win_h} s{scale:.2f} js {js}",
+                (255, 255, 0),
+                (2, 0),
+            )
         window.fill((0, 0, 0))
         if draw_w == SCREEN_WIDTH and draw_h == SCREEN_HEIGHT:
             window.blit(screen, (off_x, off_y))
