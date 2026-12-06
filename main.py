@@ -510,7 +510,6 @@ class BlockGame:
                     Enemy(position - 15, vertical_position - 16)
                 )
         self.stage3_elements.append((element, position, vertical_position))
-        self.running = False
 
     def erase_stage3_element(self, world_x, world_y):
         point = (round(world_x), round(world_y))
@@ -827,6 +826,9 @@ class BlockGame:
             self.running = False
             self.stage_complete = True
             self.cleared_stages.add(self.stage)
+            if self.stage == 10:
+                self.player.reset()
+                self.facing_direction = 1
             if self.stage in STAGE_TUTORIAL_END:
                 self.tutorial_step = STAGE_TUTORIAL_END[self.stage]
 
@@ -893,13 +895,12 @@ def handle_stage_builder_tap(point, game, control_rects, control_y):
         return False
 
     can_place = not game.running and point[1] < control_y
-    can_erase_while_running = (
+    can_edit_while_running = (
         game.running
-        and game.selected_stage3_element == STAGE3_ERASER
         and point[1] < GAME_HEIGHT
         and not any(rect.collidepoint(point) for rect in control_rects.values())
     )
-    if not (can_place or can_erase_while_running):
+    if not (can_place or can_edit_while_running):
         return False
 
     game.place_stage3_element(
