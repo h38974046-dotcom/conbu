@@ -1949,10 +1949,33 @@ def draw_stage_select(surface, game, fonts, back_rect):
     draw_button(surface, back_rect, back_label, small_font, (75, 105, 163))
 
 
+def get_view(window_size):
+    """ウィンドウ内でゲーム画面を縦横比を保って中央に置くための値を返す"""
+    win_w, win_h = window_size
+    win_w = max(1, win_w)
+    win_h = max(1, win_h)
+    scale = min(win_w / SCREEN_WIDTH, win_h / SCREEN_HEIGHT)
+    draw_w = max(1, int(SCREEN_WIDTH * scale))
+    draw_h = max(1, int(SCREEN_HEIGHT * scale))
+    off_x = (win_w - draw_w) // 2
+    off_y = (win_h - draw_h) // 2
+    return scale, off_x, off_y, draw_w, draw_h
+
+
+def window_to_logical(px, py, view):
+    """ウィンドウのピクセル座標を、ゲーム画面(390x844)の座標に直す"""
+    scale, off_x, off_y, _, _ = view
+    return (px - off_x) / scale, (py - off_y) / scale
+
+
 async def main():
     pygame.init()
     pygame.display.set_caption("コン部の冒険")
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    window = pygame.display.set_mode(
+        (SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE
+    )
+    # ゲームは常にこの固定サイズのサーフェスに描く
+    screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
 
     title_font, _ = choose_font(22)
@@ -1991,18 +2014,33 @@ async def main():
     scroll_finger = None
     last_scroll_y = 0
 
+    focus_lost_type = getattr(pygame, "WINDOWFOCUSLOST", None)
+
     while True:
+        # 毎フレーム、実際のウィンドウの大きさを取り直す
+        window = pygame.display.get_surface()
+        view = get_view(window.get_size())
+        win_w, win_h = window.get_size()
+
         for raw_event in pygame.event.get():
             event = raw_event
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
-            # タッチ由来のマウスイベントは無視（指イベントと二重処理しない）
+
+            # フォーカスが外れたら押しっぱなしを解除
+            if focus_lost_type is not None and event.type == focus_lost_type:
+                finger_controls.clear()
+                scroll_finger = None
+                continue
+
+            # マウス → 指イベントに変換（座標はゲーム画面基準に直す）
             if event.type in (
                 pygame.MOUSEBUTTONDOWN,
                 pygame.MOUSEMOTION,
                 pygame.MOUSEBUTTONUP,
             ):
+                # タッチ由来のマウスイベントは無視（指イベントと二重処理しない）
                 if getattr(event, "touch", False):
                     continue
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button != 1:
@@ -2011,18 +2049,40 @@ async def main():
                     continue
                 if event.type == pygame.MOUSEBUTTONUP and event.button != 1:
                     continue
+                lx, ly = window_to_logical(
+                    raw_event.pos[0], raw_event.pos[1], view
+                )
                 event = pygame.event.Event(
                     {
                         pygame.MOUSEBUTTONDOWN: pygame.FINGERDOWN,
                         pygame.MOUSEMOTION: pygame.FINGERMOTION,
                         pygame.MOUSEBUTTONUP: pygame.FINGERUP,
                     }[raw_event.type],
-                    x=raw_event.pos[0] / SCREEN_WIDTH,
-                    y=raw_event.pos[1] / SCREEN_HEIGHT,
+                    x=lx / SCREEN_WIDTH,
+                    y=ly / SCREEN_HEIGHT,
                     finger_id=mouse_finger_id,
                 )
+            # 本物の指イベント → 余白と拡大率を補正
+            elif event.type in (
+                pygame.FINGERDOWN,
+                pygame.FINGERMOTION,
+                pygame.FINGERUP,
+            ):
+                lx, ly = window_to_logical(
+                    event.x * win_w, event.y * win_h, view
+                )
+                event = pygame.event.Event(
+                    raw_event.type,
+                    x=lx / SCREEN_WIDTH,
+                    y=ly / SCREEN_HEIGHT,
+                    finger_id=raw_event.finger_id,
+                )
+
             if event.type == pygame.FINGERDOWN:
                 point = (round(event.x * SCREEN_WIDTH), round(event.y * SCREEN_HEIGHT))
+                # ゲーム画面の外（黒い余白）は無視
+                if not (0 <= point[0] < SCREEN_WIDTH and 0 <= point[1] < SCREEN_HEIGHT):
+                    continue
                 if game.screen == "title":
                     if title_start_rect.collidepoint(point):
                         game.screen = "select"
@@ -2106,6 +2166,14 @@ async def main():
                 mode_rect,
                 next_rect,
             )
+
+        # 固定サイズの画面を、縦横比を保ってウィンドウ中央に表示
+        scale, off_x, off_y, draw_w, draw_h = view
+        window.fill((0, 0, 0))
+        if draw_w == SCREEN_WIDTH and draw_h == SCREEN_HEIGHT:
+            window.blit(screen, (off_x, off_y))
+        else:
+            window.blit(pygame.transform.scale(screen, (draw_w, draw_h)), (off_x, off_y))
         pygame.display.flip()
         clock.tick(FPS)
         await asyncio.sleep(0)
