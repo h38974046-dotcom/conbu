@@ -233,7 +233,7 @@ PEN_FOUND_LABELS = {
 FONT_PATH = "fonts/DotGothic16-Regular.ttf"
 
 # 画面サイズの確認用表示。原因がわかったら False にする
-DEBUG_VIEW = True
+DEBUG_VIEW = False
 
 
 def choose_font(size):
@@ -2196,7 +2196,11 @@ async def main():
         if draw_w == SCREEN_WIDTH and draw_h == SCREEN_HEIGHT:
             window.blit(screen, (off_x, off_y))
         else:
-            window.blit(pygame.transform.scale(screen, (draw_w, draw_h)), (off_x, off_y))
+            try:
+                scaled = pygame.transform.smoothscale(screen, (draw_w, draw_h))
+            except (ValueError, pygame.error):
+                scaled = pygame.transform.scale(screen, (draw_w, draw_h))
+            window.blit(scaled, (off_x, off_y))
         pygame.display.flip()
         clock.tick(FPS)
         await asyncio.sleep(0)
