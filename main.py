@@ -979,7 +979,7 @@ def handle_editor_tap(
 
 @lru_cache(maxsize=256)
 def render_text(font, text, color):
-    return font.render(text, True, color)
+    return font.render(text, False, color)
 
 
 def draw_text(surface, font, text, color, position, anchor="topleft"):
@@ -1958,6 +1958,8 @@ def get_view(window_size):
     win_w = max(1, win_w)
     win_h = max(1, win_h)
     scale = min(win_w / SCREEN_WIDTH, win_h / SCREEN_HEIGHT)
+    if 1.0 <= scale < 1.03:
+        scale = 1.0  # ほぼ等倍なら引き伸ばさず、そのまま表示してくっきりさせる
     draw_w = max(1, int(SCREEN_WIDTH * scale))
     draw_h = max(1, int(SCREEN_HEIGHT * scale))
     off_x = (win_w - draw_w) // 2
@@ -2196,9 +2198,12 @@ async def main():
         if draw_w == SCREEN_WIDTH and draw_h == SCREEN_HEIGHT:
             window.blit(screen, (off_x, off_y))
         else:
-            try:
-                scaled = pygame.transform.smoothscale(screen, (draw_w, draw_h))
-            except (ValueError, pygame.error):
+            if scale < 1.0:
+                try:
+                    scaled = pygame.transform.smoothscale(screen, (draw_w, draw_h))
+                except (ValueError, pygame.error):
+                    scaled = pygame.transform.scale(screen, (draw_w, draw_h))
+            else:
                 scaled = pygame.transform.scale(screen, (draw_w, draw_h))
             window.blit(scaled, (off_x, off_y))
         pygame.display.flip()
