@@ -11,6 +11,10 @@ jobs:
       run: |
             python3 -m pip install pygbag
             python3 -m pygbag --width 390 --height 844 --build $GITHUB_WORKSPACE/main.py
+    - name: Fix viewport
+      run: |
+            sed -i '/content="height=device-height, initial-scale=1.0"/d' build/web/index.html
+            grep -n viewport build/web/index.html
     - name: "Upload to GitHub pages branch gh-pages"
       uses: JamesIves/github-pages-deploy-action@4.1.7
       with:
