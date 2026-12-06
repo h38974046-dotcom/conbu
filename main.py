@@ -1984,6 +1984,7 @@ async def main():
     title_font, _ = choose_font(22)
     small_font, _ = choose_font(16)
     fonts = (title_font, small_font, small_font)
+    debug_font, _ = choose_font(30)
 
     game = BlockGame()
     workspace_top = GAME_HEIGHT + 63
@@ -2175,20 +2176,22 @@ async def main():
         if DEBUG_VIEW:
             try:
                 import platform
-                js = (
+                js_size = (
                     f"{int(platform.window.innerWidth)}x{int(platform.window.innerHeight)}"
-                    f" dpr{platform.window.devicePixelRatio}"
                 )
+                js_dpr = f"{platform.window.devicePixelRatio}"
             except Exception:
-                js = "no-js"
-            pygame.draw.rect(screen, (0, 0, 0), (0, 0, SCREEN_WIDTH, 16))
-            draw_text(
-                screen,
-                small_font,
-                f"surf {win_w}x{win_h} s{scale:.2f} js {js}",
-                (255, 255, 0),
-                (2, 0),
-            )
+                js_size = "none"
+                js_dpr = "none"
+            pygame.draw.rect(screen, (0, 0, 0), (0, 0, SCREEN_WIDTH, 120))
+            for i, text in enumerate(
+                (
+                    f"surf {win_w}x{win_h}",
+                    f"scale {scale:.2f}",
+                    f"js {js_size} dpr {js_dpr}",
+                )
+            ):
+                draw_text(screen, debug_font, text, (255, 255, 0), (6, 4 + i * 38))
         window.fill((0, 0, 0))
         if draw_w == SCREEN_WIDTH and draw_h == SCREEN_HEIGHT:
             window.blit(screen, (off_x, off_y))
