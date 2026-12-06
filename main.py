@@ -98,6 +98,8 @@ STAGE3_ELEMENT_LABELS_JA = {
     "enemy": "敵",
     "obstacle": "障害物",
 }
+STAGE3_ERASER = "eraser"
+STAGE3_ERASER_LABEL_JA = "消しゴム"
 EVENT_PALETTE = tuple(
     (button, EVENT_LABELS_JA[button]) for button in CONTROL_ORDER
 )
@@ -186,6 +188,11 @@ STAGE_TUTORIALS = {
     10: (
         (None, None, "最後のコース！", "穴や壁、敵がいるよ。どうすれば家まで帰れるかな？"),
     ),
+    11: (
+        ("palette_mode", None, "EXTRAステージに挑戦！", "下の「ブロック一覧」をタップしよう。"),
+        ("palette_tab", "stage", "ステージを選ぼう", "「ステージ」をタップすると、コースを作れるよ。"),
+        (None, None, "自由に作ってみよう", "自由にステージを作ってクリアしてみよう"),
+    ),
 }
 STAGE_TUTORIAL_START = {}
 STAGE_TUTORIAL_END = {}
@@ -262,11 +269,6 @@ class Player:
         self.x = max(0.0, min(self.x + horizontal_speed, world_width - self.width))
         player_rect = pygame.Rect(round(self.x), round(self.y), self.width, self.height)
         for obstacle in obstacles:
-            obstacle_in_pit = any(
-                pit.left < obstacle.centerx < pit.right for pit in pits
-            )
-            if obstacle_in_pit:
-                continue
             if player_rect.colliderect(obstacle):
                 if horizontal_speed > 0:
                     self.x = obstacle.left - self.width
@@ -293,11 +295,6 @@ class Player:
                     break
 
         for obstacle in obstacles:
-            obstacle_in_pit = any(
-                pit.left < obstacle.centerx < pit.right for pit in pits
-            )
-            if obstacle_in_pit:
-                continue
             horizontal_overlap = (
                 player_rect.left < obstacle.right
                 and player_rect.right > obstacle.left
@@ -494,6 +491,9 @@ class BlockGame:
         if self.stage != EXTRA_STAGE:
             return
         element = self.selected_stage3_element
+        if element == STAGE3_ERASER:
+            self.erase_stage3_element(world_x, world_y)
+            return
         half_width = {"pit": 35, "enemy": 15, "obstacle": 29}[element]
         position = round(
             max(half_width, min(self.world_width - half_width, world_x))
@@ -511,6 +511,60 @@ class BlockGame:
                 )
         self.stage3_elements.append((element, position, vertical_position))
         self.running = False
+
+    def erase_stage3_element(self, world_x, world_y):
+        point = (round(world_x), round(world_y))
+        matches = []
+        enemy_index = 0
+        for index, (element, position, vertical_position) in enumerate(
+            self.stage3_elements
+        ):
+            enemy = None
+            if element == "pit":
+                rect = pygame.Rect(round(position - 35), GROUND_Y, 70, 100)
+            elif element == "obstacle":
+                rect = pygame.Rect(
+                    round(position - 29),
+                    round(vertical_position - 21),
+                    58,
+                    42,
+                )
+            else:
+                if enemy_index < len(self.enemies):
+                    enemy = self.enemies[enemy_index]
+                enemy_index += 1
+                if enemy is None:
+                    rect = pygame.Rect(
+                        round(position - 15),
+                        round(vertical_position - 16),
+                        30,
+                        32,
+                    )
+                else:
+                    enemy_x = enemy.x if enemy.alive else enemy.home_x
+                    enemy_y = enemy.y if enemy.alive else enemy.home_y
+                    rect = pygame.Rect(
+                        round(enemy_x),
+                        round(enemy_y),
+                        enemy.width,
+                        enemy.height,
+                    )
+
+            if rect.inflate(16, 16).collidepoint(point):
+                distance = (
+                    (rect.centerx - point[0]) ** 2
+                    + (rect.centery - point[1]) ** 2
+                )
+                matches.append((distance, index, enemy))
+
+        if not matches:
+            return False
+
+        _, index, enemy = min(matches, key=lambda match: (match[0], match[1]))
+        self.stage3_elements.pop(index)
+        if enemy is not None:
+            self.enemies.remove(enemy)
+        return True
 
     def event_is_active(self, event, pressed_buttons):
         if event in INPUTS:
@@ -830,6 +884,31 @@ def toggle_run(game):
     game.start()
 
 
+def handle_stage_builder_tap(point, game, control_rects, control_y):
+    if (
+        game.stage != EXTRA_STAGE
+        or game.editor_mode != "palette"
+        or game.palette_category != "stage"
+    ):
+        return False
+
+    can_place = not game.running and point[1] < control_y
+    can_erase_while_running = (
+        game.running
+        and game.selected_stage3_element == STAGE3_ERASER
+        and point[1] < GAME_HEIGHT
+        and not any(rect.collidepoint(point) for rect in control_rects.values())
+    )
+    if not (can_place or can_erase_while_running):
+        return False
+
+    game.place_stage3_element(
+        point[0] + get_game_camera_x(game),
+        point[1],
+    )
+    return True
+
+
 def handle_editor_tap(
     point,
     game,
@@ -911,6 +990,9 @@ def handle_editor_tap(
                 if rect.collidepoint(point):
                     game.selected_stage3_element = element
                     return True
+            if stage_layout["eraser"].collidepoint(point):
+                game.selected_stage3_element = STAGE3_ERASER
+                return True
             return False
         for value, rect in get_palette_block_layout(workspace, game.palette_category):
             if rect.collidepoint(point):
@@ -1000,10 +1082,7 @@ def draw_highlight(surface, rect):
 
 
 def stage7_highlight_active(game):
-    return game.stage == 7 and any(
-        pit.left - game.player.width - 22 <= game.player.x <= pit.left
-        for pit in game.pits
-    )
+    return game.stage == 7
 
 
 
@@ -1016,8 +1095,7 @@ def get_tutorial_message(game):
             ("ステージクリア！", f"ステージ{game.stage}をクリアしたよ。次へ進もう"),
         )
     elif game.stage == EXTRA_STAGE:
-        title = "自由に作ってみよう"
-        prompt = "自由にステージを作ってクリアしてみよう"
+        _, _, title, prompt = TUTORIAL_TEXT_JA[game.tutorial_step]
     else:
         _, _, title, prompt = TUTORIAL_TEXT_JA[game.tutorial_step]
         prompt = prompt.format(n=n, m=m)
@@ -1091,17 +1169,18 @@ def get_tutorial_layout(game, fonts):
     return title_lines, prompt_lines, bubble_height
 
 
+def get_game_camera_x(game):
+    if game.stage == EXTRA_STAGE and not game.running:
+        return game.stage3_camera_x
+    return max(0, min(int(game.player.x - 150), game.world_width - SCREEN_WIDTH))
+
+
 def draw_game(surface, game, fonts, control_rects, pressed_buttons):
     title_font, _, small_font = fonts
     surface.fill((145, 211, 245), (0, 0, SCREEN_WIDTH, GAME_HEIGHT))
     pygame.draw.circle(surface, (255, 224, 110), (SCREEN_WIDTH - 48, 78), 28)
 
-    if game.stage == EXTRA_STAGE and not game.running:
-        camera_x = game.stage3_camera_x
-    else:
-        camera_x = max(
-            0, min(int(game.player.x - 150), game.world_width - SCREEN_WIDTH)
-        )
+    camera_x = get_game_camera_x(game)
     for cloud_x, cloud_y in ((120, 98), (435, 145), (730, 124), (1080, 86), (1500, 140), (1970, 92), (2490, 138), (3040, 94), (3610, 130)):
         screen_x = cloud_x - camera_x
         if -90 < screen_x < SCREEN_WIDTH + 90:
@@ -1431,7 +1510,7 @@ def get_stage_minimap_layout(workspace, status_view=False):
         )
     return pygame.Rect(
         workspace.x + 16,
-        workspace.y + 190,
+        workspace.y + 238,
         workspace.width - 32,
         58,
     )
@@ -1572,7 +1651,13 @@ def get_stage_builder_layout(workspace):
         )
         for index, element in enumerate(STAGE3_ELEMENT_TYPES)
     }
-    return {"elements": elements}
+    eraser = pygame.Rect(
+        workspace.x + 16,
+        workspace.y + 160,
+        workspace.width - 32,
+        44,
+    )
+    return {"elements": elements, "eraser": eraser}
 
 
 def draw_editor(
@@ -1610,6 +1695,12 @@ def draw_editor(
         and game.editor_mode == "script"
         and game.tutorial_target
         in (("palette_mode", None), ("palette_action", "jump"))
+    ):
+        draw_highlight(surface, mode_rect)
+    if (
+        game.stage == EXTRA_STAGE
+        and game.editor_mode == "script"
+        and game.tutorial_target == ("palette_mode", None)
     ):
         draw_highlight(surface, mode_rect)
     next_stage = min(game.stage + 1, EXTRA_STAGE)
@@ -1660,6 +1751,11 @@ def draw_editor(
                 highlighted_block = "pit_ahead"
             else:
                 highlighted_category = "cond"
+        elif (
+            game.stage == EXTRA_STAGE
+            and game.tutorial_target[0] == "palette_tab"
+        ):
+            highlighted_category = game.tutorial_target[1]
         if highlighted_category in category_layout:
             draw_highlight(surface, category_layout[highlighted_category])
         if game.palette_category == "stage" and game.stage == EXTRA_STAGE:
@@ -1668,7 +1764,7 @@ def draw_editor(
             draw_text(
                 surface,
                 small_font,
-                "ギミックを選んで、上のコースをタップして配置",
+                "上のコースをタップして配置。消しゴムで削除",
                 (221, 231, 244),
                 (workspace.centerx, workspace.y + 64),
                 "center",
@@ -1682,12 +1778,21 @@ def draw_editor(
                     small_font,
                     (207, 115, 67) if active else (106, 87, 77),
                 )
+            draw_button(
+                surface,
+                stage_layout["eraser"],
+                STAGE3_ERASER_LABEL_JA,
+                small_font,
+                (192, 83, 72)
+                if game.selected_stage3_element == STAGE3_ERASER
+                else (106, 87, 77),
+            )
             draw_text(
                 surface,
                 small_font,
                 "ミニマップをタップして表示位置を移動",
                 (221, 231, 244),
-                (workspace.centerx, workspace.y + 168),
+                (workspace.centerx, workspace.y + 220),
                 "center",
             )
             draw_stage_minimap(
@@ -2039,17 +2144,9 @@ async def main():
                                 finger_controls.clear()
                             break
                     continue
-                if (
-                    game.stage == EXTRA_STAGE
-                    and not game.running
-                    and game.editor_mode == "palette"
-                    and game.palette_category == "stage"
-                    and point[1] < control_y
+                if handle_stage_builder_tap(
+                    point, game, control_rects, control_y
                 ):
-                    game.place_stage3_element(
-                        point[0] + game.stage3_camera_x,
-                        point[1],
-                    )
                     continue
                 control = next(
                     (button for button, rect in control_rects.items() if rect.collidepoint(point)),
